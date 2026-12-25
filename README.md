@@ -54,7 +54,7 @@ Check `ok`, `finished` and `outcome` in the simulation result. A simulated retur
 
 Read the [user guide](work/dimos/panel/ui/Guide.txt) before connecting. Physical driving and posture changes require manual interaction. Keep the Go2 in sight and its remote within reach. A route preview cannot establish clearance, balance or a physical stop.
 
-The hardware integration and full test suite use a separate Python 3.12 environment. The requirements file pins the packages from the development environment.
+The hardware integration and full test suite use a separate Python 3.12 environment. Use the pinned requirements below. Orma uses the dimOS WebRTC connector without the optional perception extra.
 
 ```sh
 python3.12 -m venv work/dimos/.venv
@@ -81,8 +81,10 @@ zsh -f verify.command
 
 The full offline suite needs both npm installs, the Python environment and Google Chrome. It builds a temporary app and runs tests with synthetic input. Leave the Go2 off. With the Codex CLI installed, `node work/agents/test-codex.mjs` also checks local MCP discovery.
 
-## Project status and notices
+## License
 
-Orma is an independent project. The samples illustrate the software and have no physical validation. A project license has yet to be selected.
+Orma's original code is licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
 
-Third-party notices are included for [Unitree](work/dimos/panel/ui/Unitree-LICENSE.txt), [Three.js](work/dimos/panel/ui/Three-LICENSE.txt) and the [3D tools](work/dimos/panel/ui/Tools3D-Licenses.txt).
+Third-party components and assets retain their own licenses. See the notices for [Unitree](work/dimos/panel/ui/Unitree-LICENSE.txt), [Three.js](work/dimos/panel/ui/Three-LICENSE.txt) and the [3D tools](work/dimos/panel/ui/Tools3D-Licenses.txt).
+
+Orma is an independent project. The samples illustrate the software and have no physical validation.

@@ -277,9 +277,6 @@ typer==0.29.5
 typing-extensions==4.16.0
 typing-inspection==0.4.5
 tzdata==2026.6
-ultralytics==8.4.255
-ultralytics-platform==0.2.21
-ultralytics-thop==2.2.6
 unitree-webrtc-connect==2.4.1
 urllib3==2.8.1
 uuid-utils==1.3.0

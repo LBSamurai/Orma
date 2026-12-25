@@ -5,7 +5,15 @@ out="${1:-../../../outputs/macos/Orma-3.1/Orma.app}"
 mkdir -p "$out/Contents/MacOS" "$out/Contents/Resources"
 xcrun swift GenerateSymbols.swift
 ../../node_modules/.bin/esbuild panel.js --bundle --platform=browser --minify --outfile=ui/panel.js
-cat ui/Three-LICENSE.txt ui/Unitree-LICENSE.txt ui/Tools3D-Licenses.txt > ui/Licenses.txt
+{
+    cat ../../../NOTICE ../../../LICENSE
+    printf '\n\nThird-party notices\n\n'
+    cat ui/Three-LICENSE.txt
+    printf '\n'
+    cat ui/Unitree-LICENSE.txt
+    printf '\n'
+    cat ui/Tools3D-Licenses.txt
+} > ui/Licenses.txt
 cp ui/{Orma.icns,index.html,model.js,panel.js,style.css,commands.css,scans.css,navigation.css,survey.css,symbols.css,kitchen.png,Guide.txt,Licenses.txt} "$out/Contents/Resources/"
 mkdir -p "$out/Contents/Resources/figure"
 cp ui/figure/*.webp "$out/Contents/Resources/figure/"

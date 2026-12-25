@@ -13,6 +13,7 @@ echo "Orma 3.1 offline checks · leave the Go2 off"
 t=$(mktemp -d "${TMPDIR:-/tmp}/orma-offline.XXXXXXXX")
 trap 'if [[ -n "$t" && "$t" == */orma-offline.* ]]; then /bin/rm -rf -- "$t"; fi' EXIT
 mkdir -p "$t/work/dimos"
+cp LICENSE NOTICE "$t/"
 ln -s "$root/work/node_modules" "$t/work/node_modules"
 ln -s "$root/work/dimos/.venv" "$t/work/dimos/.venv"
 cp work/dimos/*.py "$t/work/dimos/"
@@ -41,6 +42,10 @@ assert (a.parents[3]/'work/dimos/.venv/bin/python').is_file()
 assert not list((a/'Contents/Resources').rglob('*.wav'))
 for f in ['Guide.txt','Licenses.txt','symbols.css','commands.css','index.html','model.js','panel.js','style.css']:
     assert (a/'Contents/Resources'/f).stat().st_size>0, f
+notices=(a/'Contents/Resources/Licenses.txt').read_bytes()
+for f in ['NOTICE','LICENSE','ui/Three-LICENSE.txt','ui/Unitree-LICENSE.txt','ui/Tools3D-Licenses.txt']:
+    source=Path(f) if f.startswith('ui/') else a.parents[3]/f
+    assert source.read_bytes() in notices, f
 PY
 node test-route.mjs
 node test-home.mjs

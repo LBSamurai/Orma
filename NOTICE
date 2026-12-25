@@ -1,0 +1,10 @@
+Orma
+Copyright 2026 Orma Contributors
+
+Orma's original code is licensed under the Apache License, Version 2.0.
+
+Third-party components retain their own licenses. The Go2 model and
+illustrations are based on Unitree assets. The interface uses Three.js.
+Brush and PyCOLMAP are optional tools for local 3D reconstruction.
+
+Orma is an independent project.
