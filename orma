@@ -1,0 +1,12 @@
+#!/bin/zsh -f
+set -eu
+root="${0:A:h}"
+if [[ "${1:-}" == open ]]; then
+    exec /usr/bin/open "$root/outputs/macos/Orma-3.1/Orma.app"
+fi
+export PATH="$HOME/.local/node/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+if ! command -v node > /dev/null || [[ ! -d "$root/work/agents/node_modules/@modelcontextprotocol/sdk" ]]; then
+    echo 'Install Node 22+ and run npm ci --prefix work/agents --ignore-scripts.' >&2
+    exit 1
+fi
+exec node "$root/work/agents/main.mjs" "$@"

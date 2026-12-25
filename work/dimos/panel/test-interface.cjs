@@ -1,0 +1,171 @@
+// Desktop navigation and switches with a synthetic host. No Go2 or saved rooms.
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking','--enable-unsafe-swiftshader']})
+ try{
+  const p=await b.newPage({viewport:{width:930,height:625},reducedMotion:'reduce'})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(4500)
+  await p.addInitScript(()=>{
+    window.sent=[]
+    window.webkit={messageHandlers:{go2:{postMessage:value=>sent.push(value)}}}
+    HTMLMediaElement.prototype.play=()=>{sent.push('audio');return Promise.resolve()}
+  })
+  await p.goto(pathToFileURL(path.resolve(process.env.ORMA_UI||'ui','index.html')).href)
+  await p.waitForFunction(()=>window.receive)
+  const click=s=>p.click(s)
+  const message=(kind,extra={})=>p.evaluate(m=>receive(m),{kind,...extra})
+  const shortcut=value=>message('shortcut',{value})
+  const requests=async(...values)=>assert.deepEqual(await p.evaluate(()=>sent.splice(0)),values)
+  const state=async(selector,on)=>{
+    const actual=await p.locator(selector).evaluate(el=>{
+      const input=el instanceof HTMLInputElement
+      const style=getComputedStyle(el,input?null:'::after')
+      return [el.getAttribute('role'),input?el.checked:el.getAttribute('aria-checked')==='true',
+        style.backgroundColor==='rgb(52, 199, 89)']
+    })
+    assert.deepEqual(actual,['switch',on,on],selector)
+  }
+  const inWindow=async selectors=>assert(await p.evaluate(sel=>Array.from(document.querySelectorAll(sel)).every(el=>{
+    const r=el.getBoundingClientRect()
+    return r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth+.01&&r.bottom<=innerHeight+.01
+  }),selectors),selectors)
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),'rgb(255, 255, 255)')
+  await state('#connect',false)
+  // Every example is available offline. Neither selection nor navigation may
+  // transmit a command, even when the controls are enabled by the mock host.
+  await click('#exploreCommands')
+  assert.equal(await p.innerText('#manualBack'),'Robot')
+  const preview=async(key,picture=key)=>{
+    await click('[data-preview='+key+']')
+    assert.equal(await p.getAttribute('#poseFigure','src'),'figure/'+picture+'.webp')
+    await p.locator('#poseFigure').evaluate(img=>img.decode())
+    assert(await p.isVisible('#posePanel'))
+    assert.equal(await p.locator('.preview[aria-pressed=true]').count(),1)
+  }
+  await preview('sit')
+  assert(await p.isVisible('#motionCanvas'))
+  await click('#motionPlay')
+  assert.equal(await p.getAttribute('#motionBar','data-state'),'paused')
+  await click('#motionSpeed')
+  assert.equal(await p.innerText('#motionSpeed'),'2×')
+  await click('#motionPlay')
+  assert.equal(await p.getAttribute('#motionBar','data-state'),'playing')
+  assert(await p.isDisabled('[data-command=sit]'))
+  assert.match(await p.innerText('#poseReason'),/Connect/)
+  await click('#poseDetails summary')
+  assert.match(await p.innerText('#poseTechnical'),/Sit · 1009/)
+  await click('#inspect')
+  assert(await p.isHidden('#posePanel'))
+  await preview('down')
+  assert(await p.isHidden('#inspector'))
+  assert.equal(await p.locator('#poseDetails').evaluate(el=>el.open),false)
+  for(const group of ['Posture','Drive','Gestures','Stance','Gaits','Options','Advanced','All']){
+    await click('[data-group='+group+']')
+    const box=await p.locator('#commandScroll').evaluate(el=>[el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight])
+    assert.equal(box[0],0,group)
+    if(!['Advanced','All'].includes(group))assert(box[1]<=2,group+' clipped by '+box[1])
+    if(group==='Gestures'){await preview('hello');await preview('bow')}
+    if(group==='Stance'){await preview('rollL');await preview('noseUp');await preview('yawR')}
+    await inWindow('#posePanel,.poseDrawing,#poseDetails,#manualNote')
+  }
+  await p.locator('.preview').evaluateAll(async els=>{
+    const images=new Set()
+    for(const el of els){
+      el.click()
+      images.add(document.getElementById('poseFigure').src)
+    }
+    await Promise.all([...images].map(src=>{const img=new Image();img.src=src;return img.decode()}))
+  })
+  await click('#manualBack')
+  await requests()
+  assert(await p.isVisible('#exploreCommands'))
+  for(const [menu,trigger] of [['privacy','gear'],['agents','gear'],['about','gear'],['mapHelp','choose']]){
+    if(trigger==='choose')await shortcut('rooms')
+    if(trigger==='options')await shortcut('service')
+    await click('#'+trigger)
+    const source='[data-pop='+menu+']'
+    await click(source)
+    await inWindow('#'+menu+', #'+menu+' .panelBack, #'+menu+' .panelClose')
+    await click('#'+menu+' .panelBack')
+    assert(await p.locator(source).evaluate(e=>e===document.activeElement))
+    await click('#panels section:not([hidden]) .panelClose')
+    assert.equal(await p.evaluate(()=>document.activeElement.id),trigger)
+  }
+  await shortcut('robot')
+  await click('#demo')
+  await state('#quickStop',false)
+  await click('#quickStop')
+  await click('#options')
+  await state('#stopAtEach',true)
+  await click('#stopAtEach')
+  await p.keyboard.press('Escape')
+  await state('#quickStop',false)
+  await click('#run')
+  await click('#events')
+  await click('[data-event=guest]')
+  await state('[data-event=guest]',true)
+  await p.keyboard.press('Escape')
+  await click('#resetSim')
+  for(const [width,height] of [[390,844],[1487,1058],[930,625]]){
+    await p.setViewportSize({width,height})
+    await inWindow('#floor, #quickStop, #run, #options')
+    await shortcut('rooms')
+    await inWindow('#showSave, #scenes3d, #choose, #metric, #mapTools, #try')
+    await shortcut('service')
+  }
+  await shortcut('search')
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'findCommand')
+  await p.keyboard.type('StandUp')
+  assert.equal(await p.locator('[data-command]').count(),1)
+  await click('[data-group=Drive]')
+  assert.equal(await p.inputValue('#findCommand'),'')
+  assert(await p.isVisible('#returnGuide'))
+  await click('#returnGuide')
+  await state('#armDrive',false)
+  assert(await p.isVisible('.keyGuide'))
+  await click('#manualBack')
+  await requests()
+  await click('#connect')
+  await requests('start')
+  await message('phase',{text:'account'})
+  assert.equal(await p.getAttribute('#connect','aria-busy'),'true')
+  assert.equal(await p.getAttribute('#connect','aria-checked'),null)
+  await shortcut('search')
+  assert(await p.isVisible('#connect'))
+  await message('connected')
+  assert(await p.isVisible('#guideDesk'))
+  await state('#armDrive',false)
+  assert(await p.isVisible('.keyGuide'))
+  await click('#guideOptions')
+  await click('[data-group=Gestures]')
+  await message('status',{soc:80,posture:'up',commands:['hello']})
+  await message('sport',{mode:0,error_code:100})
+  await p.waitForFunction(()=>!document.querySelector('[data-command=hello]').disabled)
+  await preview('bow')
+  await p.focus('[data-preview=hello]')
+  await p.keyboard.press('Enter')
+  assert.equal(await p.innerText('#poseTitle'),'Wave')
+  await p.keyboard.press('ArrowDown')
+  assert.equal(await p.innerText('#poseTitle'),'Stretch')
+  await p.keyboard.press('ArrowUp')
+  assert.equal(await p.innerText('#poseTitle'),'Wave')
+  await requests()
+  await click('#manualBack')
+  await click('#manualBack')
+  await state('#connect',true)
+  await inWindow('#connect, #quickHalt, #robotGuide, .robotActions .links button')
+  await requests()
+  await click('#connect')
+  await requests('stop')
+  await message('closed')
+  await state('#connect',false)
+  await requests()
+  assert.deepEqual(errors,[])
+  console.log("Test interface passed")
+ }finally{await b.close()}
+})()

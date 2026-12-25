@@ -1,0 +1,68 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),path=require('path')
+const root=process.env.IMAGES||'.'
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking','--enable-unsafe-swiftshader']})
+ try{
+  const p=await b.newPage({viewport:{width:1487,height:1058}})
+  const errors=[]
+  p.setDefaultTimeout(4500)
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
+  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
+  await p.goto(require('node:url').pathToFileURL(path.resolve('ui/index.html')).href)
+  await p.waitForFunction(()=>window.receive!=null)
+  await p.evaluate(()=>{window.sent=[];window.webkit={messageHandlers:{go2:{postMessage:t=>sent.push(t)}}}})
+  const ck=s=>p.click(s)
+  async function save(name){
+    await p.mouse.move(7,6)
+    await p.waitForTimeout(170)
+    await p.screenshot({path:path.join(root,name+'.png')})
+    console.log(name)
+  }
+  await save('01-start')
+  await ck('#gear');await save('08-settings')
+  await ck('[data-pop=privacy]');await save('privacy')
+  await p.keyboard.press('Escape')
+  await ck('#demo');await save('06-simulation')
+  await ck('#run');await ck('#events');await ck('[data-event=guest]');await save('07-events')
+  await p.keyboard.press('Escape');await ck('#resetSim')
+  await ck('nav [data-page=rooms]');await save('04-rooms')
+  await ck('#choose');await save('05-open-floorplan')
+  await p.keyboard.press('Escape');await ck('#metric');await save('itinerary')
+  await p.keyboard.press('Escape');await ck('#showSave');await save('save')
+  await p.keyboard.press('Escape');await ck('nav [data-page=robot]')
+  await p.evaluate(()=>{
+   receive({kind:'connected'})
+   window.sample=()=>{
+     receive({kind:'alive'});receive({kind:'status',soc:64,posture:'up',commands:['down','sit','drive','speed','hello'],canDown:true,voltage:28.2,motor:37,rpy:[.1,-.3,1],q:[-.01,.88,-1.7,.01,.88,-1.7,-.02,.9,-1.8,.02,.9,-1.8],temps:[30,33,35,34,32,36,39,34,32,36,37,35]})
+     receive({kind:'sport',mode:0,error_code:100,gait:1,velocity:[0,0,0],yaw:0,height:.31,feet:[27,26,21,24]})
+   }
+   sample();window.ticker=setInterval(sample,230)
+  })
+  await save('09-robot-commands')
+  await ck('#showStats');await save('state');await p.keyboard.press('Escape')
+  await ck('#commands');await save('10-commands')
+  await ck('#inspect');await save('posture')
+  await p.click('#manualBack');await save('drive')
+  await ck('#guideOptions');await ck('#inspect');await ck('[data-diag=streams]');await save('streams')
+  await ck('[data-diag=video]');await save('video')
+  await ck('[data-diag=log]');await save('log')
+  await p.setViewportSize({width:930,height:625});await save('min-commands')
+  await ck('#manualBack');await save('min-drive')
+  await ck('#manualBack');await save('min-robot')
+  await ck('nav [data-page=rooms]');await save('min-rooms')
+  await ck('nav [data-page=service]');await ck('#options');await save('min-options')
+  await ck('nav [data-page=robot]');await p.setViewportSize({width:1487,height:1058})
+  await ck('#showLidar')
+  await p.evaluate(()=>{
+    let n=8300,a=new Int16Array(n*3)
+    for(let i=0;i<n;++i){const r=i%149,t=i*.31;a[i*3]=r*16*Math.cos(t);a[i*3+1]=r*16*Math.sin(t);a[i*3+2]=r>122?(i*164%1680)-330:-350}
+    receive({kind:'cloud',n,centre:[0,0,.35],xyz:btoa(String.fromCharCode(...new Uint8Array(a.buffer)))})
+    receive({kind:'pose',value:[0,0,.31,0,0,0,1]})
+    receive({kind:'health',cloud_frequency:14.88,error_state:7,stage:1,source:'compressed',hz:7.4,rx:{state:25,text:160,binary:1,decoded:1,valid:1,grid:1}})
+  })
+  await ck('#infoLidar');await save('03-lidar')
+  await p.evaluate(()=>{clearInterval(ticker);receive({kind:'closed'})})
+  assert.deepEqual(await p.evaluate(()=>sent),[])
+  assert.deepEqual(errors,[])
+ }finally{await b.close()}
+})()

@@ -1,0 +1,59 @@
+Orma
+Robotics for Mac.
+Map. Simulate. Explore.
+
+Unitree Go2 PRO  ·  macOS 14+ on Apple silicon  ·  3.1 (32)
+
+GET STARTED WITHOUT A ROBOT
+
+Open Robot → Explore commands. Choose a posture or gesture and drag the 3D model to rotate it. Play, pause or change speed. Previews illustrate movements. Actual timing, range and balance can differ.
+
+Try without a robot opens Simulation with a sample living room. Press Start simulation to visit four stops and return to base. The virtual route is about 22.9 m. Choose Simulate event to place a guest or obstacle, simulate a hand on a tray, or interrupt sensor data. Guest stops are silent. Wait at stops uses your chosen delay. You can pause, resume or reset the virtual trip.
+
+ROOMS AND MAPS
+
+Use Rooms to open a plan or edit the sample. Choose Stop and click the floor. Drag a numbered stop to move it. Press Esc to cancel the drag. Use Move base to choose a start point. Exclude area marks an 80 cm radius. Click its center to remove it. Select the route summary to reorder or remove stops. Save a copy keeps a new local copy.
+
+Each cell represents 10 cm. Green marks connected floor. Yellow marks isolated floor, dark gray a possible obstacle and light blue a 50 cm buffer. Empty cells lack data. A stored map cannot establish the position of a physical Go2. A simulated return does not imply a clear path or a physical stop.
+
+Open 3D plan to play the virtual route and follow the model. In 3D scenes, explore the sample kitchen to compare a point cloud with Gaussian splatting. The kitchen was generated from 21 synthetic views. Drag to rotate, scroll to zoom and Shift-drag to pan.
+
+Blue point previews use a different model of the floor. They skip the 50 cm map clearance check. Small objects, drops and narrow gaps may be missed. Never use a preview to assess whether the robot can move safely.
+
+OPTIONAL HARDWARE SETUP
+
+Keep Orma.app in its build folder. Install the Python environment described in README.md before connecting. For your own Go2 PRO, create a private file outside this project at
+
+~/Library/Application Support/Orma/robot.json
+
+Use a JSON object with exactly two strings, "ip" for the private IPv4 address and "serial" for the full serial of your paired robot. Keep account credentials out of this file. Check both values before each connection. The app requires one exact serial match. It cannot verify the physical surroundings.
+
+Close Unitree Go on your phone. Click Connect Go2 and use the paired Unitree account. Orma uses a third-party dimOS connector and the Unitree global account service. Keychain storage is optional. Manage saved credentials under Account. The session lasts up to one hour. LiDAR may stay on after disconnecting.
+
+MANUAL CONTROLS
+
+Keep the Go2 in sight on a flat, dry surface. Remove all loads and accessories. Keep people, pets, stairs and obstacles away. Keep at least two meters clear in every direction. Center the remote sticks and keep the remote ready. Do not rely on the app to stop the robot.
+
+Connecting opens Drive. Previewing a movement sends no command. Read the native confirmation carefully. The Go2 may change posture when entering Free Walk. Driving requires your approval, compatible mode and recent telemetry. Actions depend on firmware and current readings. Unavailable readings may disable controls.
+
+Hold W or S for forward or reverse, Q or E for sideways motion and A or D to turn. Diagonals use 7, 9, 1 and 3. Mouse movement requests last up to 0.6 seconds except when holding turn controls. The rear can be a blind spot. Release all keys before changing direction. Releasing requests StopMove. Stop requests it immediately. Visually confirm the robot has actually stopped. Losing focus disables driving. Disconnecting cannot stop an action already in progress.
+
+If the Go2 leans, fails to move or moves unexpectedly, release the controls and check it directly. Do not repeat the command. Use Diagnostics to inspect sensor age, Sport mode, temperature and recent events.
+
+MAPPING AND PRIVACY
+
+Use Map home during manual driving for a 2D plan. Choose 3D map to optionally capture photos and synchronized measurements. Review the separate consent dialog. Declining photos keeps 2D mapping available. Capture from several positions in even lighting with substantial overlap. Avoid recording people and private details. End photos stops camera capture for the scan. Finish map ends mapping. Check the draft in Rooms before saving.
+
+Disconnect before opening saved 3D scans. Choose Build 3D, then keep Orma open while it processes locally. Quality mode takes longer. Stop processing preserves the capture. Export PLY saves the selected result. An imported calibration profile should match the camera and LiDAR. Rebuild to apply it. Unaligned photos and LiDAR may be shown separately. Moving a scan to Trash includes its photos and reconstructions. Saved floor plans remain separate.
+
+Rooms and Scans3D are private folders inside ~/Library/Application Support/Orma/. Vision processes video on this Mac. Orma does not record microphone audio or send speech to the robot. Do not share real scans, robot.json, credentials or logs.
+
+CODEX AND AI AGENTS
+
+Sharing is off by default. Choose Orma → Codex and AI agents → Enable for this session. The title shows AI enabled. Agents can read current route coordinates and recent status while sharing is on. Other processes under your Mac account can access the local channel. Your agent may send results to its provider. The tools do not expose video, credentials, saved room names or physical controls.
+
+A preview requires a disconnected robot. Close preview restores your draft. Only you can select Use in Rooms and Save a copy. Select Stop sharing or quit Orma to close the channel. The sample and command reference work offline without sharing.
+
+Shortcuts
+⌘1 Robot     ⌘2 Rooms     ⌘3 Simulation     ⌘4 Drive
+⌘F Search commands     ⌘S Save a copy     ⌘, Settings

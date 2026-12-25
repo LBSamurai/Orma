@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'none'; img-src data: 'self'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orma</title>
+<link rel="stylesheet" href="symbols.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="commands.css"><link rel="stylesheet" href="scans.css">
+<link rel="stylesheet" href="navigation.css">
+<link rel="stylesheet" href="survey.css">
+</head>
+<body class="off" data-tab="robot">
+<header id="toolbar">
+ <strong>Orma</strong>
+ <nav class="segment" aria-label="Sections">
+ <button data-page="robot" aria-pressed="true" aria-keyshortcuts="Meta+1">Robot</button><button data-page="rooms" aria-keyshortcuts="Meta+2">Rooms</button><button data-page="service" aria-keyshortcuts="Meta+3">Simulation</button>
+ </nav>
+ <div class="end"><button id="leave">Disconnect</button><button class="icon" id="gear" data-pop="settings" title="Settings" aria-label="Settings"><i data-symbol="gear"></i></button></div>
+</header>
+<div id="alert" role="alert" hidden></div>
+<div id="critical" role="alert" hidden></div>
+<div id="notice" role="status" hidden></div>
+<button id="quickHalt" class="halt" hidden title="Send StopMove now. Stopping is not guaranteed." aria-label="Stop, request StopMove">Stop</button>
+<main id="robotPage">
+ <div class="intro">
+  <h1>Go2 PRO</h1>
+  <div class="eyebrow"><span id="link" role="status">Disconnected</span><button id="battery" data-pop="stats"><i data-symbol="battery"></i><b id="soc">—</b></button></div>
+  <div id="posture"><span id="stance"></span><span id="postNote" role="status"></span></div>
+ </div>
+ <section id="scene">
+  <div id="view" tabindex="0" role="button" aria-label="Explore the 3D model. Drag to rotate and scroll to zoom."></div>
+  <div class="viewHead">
+   <button id="backScene" class="back"><i data-symbol="left"></i>Robot</button>
+   <h1 id="cloudTitle">3D view</h1>
+   <b id="sceneLabel"></b><div id="sceneInfo"></div>
+   <div id="diag" hidden><button id="infoLidar" data-pop="panelLidar"><i data-symbol="info"></i>LiDAR diagnostics</button></div>
+  </div>
+  <div id="viewerTools">
+   <div class="segment"><button id="orbit" aria-pressed="true">Perspective</button><button id="plan" aria-pressed="false">Top view</button></div>
+   <button class="round" id="zoomOut" aria-label="Zoom out"><i data-symbol="subtract"></i></button>
+   <button class="round" id="zoomIn" aria-label="Zoom in"><i data-symbol="add"></i></button>
+   <button class="round" id="reset" aria-label="Reset view"><i data-symbol="reset"></i></button>
+   <button class="round" id="bigScene" aria-label="Expand 3D view"><i data-symbol="zoom"></i></button>
+  </div>
+  <div id="hint">Drag to rotate · Scroll to zoom</div><div id="legend" hidden>Low <span>●</span> <b>●</b> <em>●</em> High</div>
+ </section>
+ <div id="noGraphic" hidden>3D graphics are unavailable on this Mac.</div>
+ <div class="robotActions">
+  <div id="deviceControls">
+   <button id="connect" class="switchRow" role="switch" aria-checked="false" aria-describedby="link"><i data-symbol="link"></i><span id="connectLabel">Connect Go2</span></button>
+   <button id="exploreCommands"><i data-symbol="Posture"></i>Explore commands<i data-symbol="right"></i></button>
+   <button id="demo"><i data-symbol="play"></i>Try without a robot<i data-symbol="right"></i></button>
+  </div>
+  <button class="primary" id="robotGuide" aria-keyshortcuts="Meta+4"><i data-symbol="Drive"></i>Drive</button>
+  <div class="links">
+   <button id="showCamera"><i data-symbol="video"></i>Camera</button>
+   <button id="showLidar"><i data-symbol="cloud"></i>LiDAR</button>
+   <button id="showStats" data-pop="stats"><i data-symbol="info"></i>Status</button>
+   <button id="commands"><i data-symbol="filter"></i>More commands</button>
+  </div>
+ </div>
+ <section id="cam" hidden>
+  <button class="back" id="backCam"><i data-symbol="left"></i>Robot</button>
+  <h1>Camera</h1><span id="camMeta">Front</span>
+  <div class="camView"><div class="standby"><i data-symbol="video"></i><span id="camLabel">Video off</span></div><img id="image" alt="Front view from the Go2" hidden><div id="boxes"></div></div>
+  <div class="foot"><button id="camGuide"><i data-symbol="Drive"></i>Drive</button>Live video <button class="round" id="bigCam" aria-label="Expand video"><i data-symbol="zoom"></i></button></div>
+ </section>
+</main>
+<main id="lab" hidden>
+ <button id="connectionNote" data-page="robot" aria-label="Go to Robot" title="Go to Robot">Disconnected</button>
+ <div class="intro">
+  <div class="eyebrow" id="source"></div>
+  <h1><button id="choose" data-pop="library" title="Open a floor plan"><span id="roomTitle"></span><i data-symbol="down"></i></button></h1>
+  <button id="metric" data-pop="routeList" title="Open route"></button>
+  <strong id="simState" role="status" hidden></strong>
+ </div>
+ <div id="layerBar" hidden>
+  <div class="segment" role="group" aria-label="Map background">
+    <button data-layer="lidar" aria-pressed="false">LiDAR</button>
+    <button data-layer="both" aria-pressed="false">Compare</button>
+    <button data-layer="plan" aria-pressed="true">Floor plan</button>
+  </div>
+  <label id="splitBar" hidden>LiDAR <input type="range" min="5" max="95" step="1" value="50" id="splitMap" aria-label="Divider between LiDAR and floor plan"> Floor plan</label>
+  <span id="lidarScale" hidden><i></i> Path <i></i> Excluded</span>
+  <div id="zoomPlan" title="Drag to pan while zoomed in">
+    <button id="zoomLess" aria-label="Zoom out">−</button>
+    <button id="zoomHome" aria-label="Fit floor plan">1×</button>
+    <button id="zoomMore" aria-label="Zoom in">+</button>
+  </div>
+ </div>
+ <div id="mapBox"><canvas id="floor" tabindex="0" aria-label="Floor plan. Drag a stop to move it. Use the arrow keys to select a cell and press Return to apply the tool."></canvas><div id="cursorNote" role="status" hidden></div><span id="ruler">1 m</span></div>
+ <div id="mapKey" hidden>
+  <span>Reachable from base</span><span>Isolated</span><span>Clearance</span><span>Possible obstacle</span><span id="unknownKey" hidden>Check area</span><span id="changeKey" hidden>Height change</span><span>Insufficient data</span>
+ </div>
+ <section id="roomsPage">
+  <button class="asideAction" id="scenes3d" aria-haspopup="dialog" title="Open 3D scans and reconstructions"><i data-symbol="stack"></i><span>3D scenes</span></button>
+  <button id="openRelief" aria-haspopup="dialog" aria-controls="relief" class="soft" title="View the floor plan and virtual route in 3D"><i data-symbol="cube"></i>3D plan</button>
+  <button class="asideAction" id="showSave" data-pop="savePanel"><i data-symbol="save"></i>Save a copy</button>
+  <p id="routeNote" role="status"></p><div id="scanProgress" role="status" hidden></div>
+  <div id="mapTools" class="segment" role="group" aria-label="Map tools"><button data-op="stop" aria-pressed="true"><i data-symbol="add"></i>Stop</button><button data-op="zone"><i data-symbol="subtract"></i>Exclude area</button><button data-op="base"><i data-symbol="arrow"></i>Move base</button><button id="undo" aria-label="Undo edit" title="Undo edit"><i data-symbol="undo"></i></button></div>
+  <div id="tourActions"><button class="soft" id="previewBlue" hidden>Preview on blue</button><button class="primary" id="try"><span id="tryTitle">Test route</span><i data-symbol="right"></i></button></div><button id="endScan" class="primary" hidden>Finish</button>
+ </section>
+ <section id="servicePage" hidden>
+  <button class="asideAction" id="options" data-pop="optionsPanel"><i data-symbol="filter"></i>Simulation options</button>
+  <button class="asideAction" id="events" data-pop="eventPanel" hidden>Simulate event<i data-symbol="down"></i></button>
+  <div id="setup" role="group" aria-label="Simulation settings">
+   <div class="setupPair">
+   <label class="picker"><i data-symbol="timer"></i><span id="delayCaption">Wait</span><select id="delay" aria-label="Minimum wait"><option value="10">10 s</option><option value="15">15 s</option><option value="25">25 s</option></select><i data-symbol="down"></i></label>
+    <input type="checkbox" id="quickStop" role="switch" aria-label="Wait at each stop" title="Wait at each stop">
+   </div>
+  </div>
+  <div id="sensorAdvisory" hidden><span id="frontReport" role="status"></span><strong>Rear area unseen</strong></div>
+  <div id="trialTools" hidden>
+   <span id="trialHint">Click the map</span>
+   <div class="segment" role="group" aria-label="Simulate on map">
+    <button data-actor="object" aria-pressed="true">Object</button><button data-actor="person" aria-pressed="false">Person</button><button data-actor="remove" aria-pressed="false">Remove</button>
+   </div>
+   <button id="placeAhead" title="Place on the route up to 20 cells ahead">On route</button>
+   <button id="clearActors" disabled title="Remove all simulated objects and people">Clear all</button>
+  </div>
+  <div id="serviceNote"><span id="simInfo" role="status"></span></div>
+  <div id="control"><label id="speedLine" class="picker" hidden><select id="blueSpeed" aria-label="Simulation speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><i data-symbol="down"></i></label><button id="dismissPreview" hidden>Close preview</button><button id="run" class="primary">Start simulation</button><button id="repair" data-page="rooms" hidden>Edit in Rooms</button><button id="resetSim">Reset</button><button id="keepPreview" class="soft" hidden>Use in Rooms</button></div>
+ </section>
+</main>
+<main id="manualPage" class="detail" hidden>
+ <div class="manualHead"><button id="manualBack" class="back"><i data-symbol="left"></i><span>Robot</span></button>
+  <div id="manualConnection" class="eyebrow">Go2 PRO · Disconnected</div>
+  <h1 id="manualTitle">Commands</h1><p id="manualState"></p>
+  <div id="guideStats" hidden>
+    <span><i data-symbol="battery"></i><b id="guideBattery">—</b></span>
+    <span id="guideGait"><i data-symbol="Gaits"></i><b id="gaitName">Waiting for mode</b></span>
+    <button id="guideLidar" data-pop="panelLidar"><i data-symbol="lidar"></i><span id="guideLaser">LiDAR</span></button>
+  </div>
+  <button class="halt" id="halt" disabled title="Send immediately. Stopping is not guaranteed." aria-label="Stop, request StopMove">Stop</button>
+ </div>
+ <section class="workspace" id="workspace">
+  <section id="guideDesk" hidden aria-label="Manual control">
+   <div id="guideCamera"></div>
+   <div id="houseView" hidden>
+     <canvas id="houseCanvas" aria-label="Mapping with LiDAR. The blue arrow shows the estimated position. Green marks the start. Darker blue marks floor cells observed again."></canvas>
+     <div id="live3d" hidden aria-label="Preview LiDAR point heights"></div>
+     <div id="liveTools" hidden>
+       <div class="segment"><button id="livePlan" aria-pressed="true">Floor plan</button><button id="liveCloud" aria-pressed="false">3D LiDAR</button></div>
+       <button id="endPhotos" title="End 3D capture and keep mapping"><i data-symbol="video"></i>End photos</button>
+     </div>
+     <div id="liveReport" hidden></div>
+     <span id="liveLegend" hidden></span>
+     <span id="houseRuler">1 m</span><span id="houseLabel">Estimated position</span>
+   </div>
+   <div id="houseStart">
+     <button id="mapHouse" class="soft" disabled><i data-symbol="map"></i>Map home</button>
+     <button id="map3d" title="Floor plan and photos for 3D reconstruction" disabled><i data-symbol="cloud"></i>3D map</button>
+     <button id="guideDown" disabled><i data-symbol="lower"></i>Lie down</button>
+     <button id="guideOptions"><i data-symbol="filter"></i>Commands</button>
+   </div>
+   <div id="houseTools" hidden>
+     <div><strong>Home map</strong><span id="houseProgress"></span></div>
+     <button id="endHouse" class="soft">Finish map</button>
+   </div>
+   <div id="driveBox" hidden>
+     <strong id="driveTitle">Manual control</strong>
+     <button id="guideUp" class="primary" hidden disabled><i data-symbol="up"></i>Stand up</button>
+     <button id="armDrive" class="switchRow" role="switch" aria-checked="false" aria-describedby="guideResult" disabled>Enable driving</button>
+     <div class="pad">
+       <button data-dir="forwardL" title="Forward left · 7" aria-label="Forward left"><i data-symbol="forward"></i></button>
+       <button data-dir="forward" title="Forward · W or ↑" aria-label="Forward"><i data-symbol="forward"></i></button>
+       <button data-dir="forwardR" title="Forward right · 9" aria-label="Forward right"><i data-symbol="forward"></i></button>
+       <button data-dir="left" title="Step left · Q" aria-label="Step left"><i data-symbol="goLeft"></i></button>
+       <div id="readSpeed" title="Ground speed reported by the Go2"><b id="guideSpeed">—</b><span id="guideUnit">m/s</span></div>
+       <button data-dir="right" title="Step right · E" aria-label="Step right"><i data-symbol="goRight"></i></button>
+       <button data-dir="backL" title="Back left · 1" aria-label="Back left"><i data-symbol="back"></i></button>
+       <button data-dir="back" title="Back · S or ↓" aria-label="Back"><i data-symbol="back"></i></button>
+       <button data-dir="backR" title="Back right · 3" aria-label="Back right"><i data-symbol="back"></i></button>
+     </div>
+     <div class="turns">
+       <button data-dir="turnL" title="Hold to turn left · A or ←" aria-label="Turn left"><i data-symbol="turnL"></i></button>
+       <span>Turn</span>
+       <button data-dir="turnR" title="Hold to turn right · D or →" aria-label="Turn right"><i data-symbol="turnR"></i></button>
+     </div>
+     <p id="driveHint">Hold to move. Turn with A or D.<br>Mouse presses last up to 0.6 s except for turns.</p>
+   </div>
+   <div id="guideFoot"><strong id="guideResult" role="status"></strong><p id="driveReport" hidden></p><p>The rear is out of view. Release to request StopMove. Check that the Go2 stops and keep the remote ready.</p></div>
+  </section>
+  <nav id="categories" aria-label="Command groups"></nav>
+  <div class="console">
+   <div class="manualTools">
+    <select aria-label="Command group" id="commandGroup"></select>
+    <label class="searchBox"><i data-symbol="search"></i><input id="findCommand" type="search" placeholder="Search commands" aria-label="Find a command or code" aria-keyshortcuts="Meta+f"></label>
+    <button id="inspect" aria-expanded="false" aria-controls="inspector"><i data-symbol="wave"></i>Diagnostics</button>
+   </div>
+    <div id="commandScroll">
+      <button class="row" id="returnGuide" hidden><i data-symbol="Drive"></i>Open drive controls</button>
+      <div id="gaitSettings" hidden></div>
+      <div id="commandList"></div>
+      <p id="noCommands" hidden>No matches. Try a command name or Unitree code. <button id="eraseFilter">Clear search</button></p>
+    </div>
+  </div>
+  <section id="posePanel" aria-label="Command preview">
+    <div class="poseArt">
+      <span id="poseCaption">3D example</span>
+      <div class="poseDrawing"><canvas id="motionCanvas" hidden aria-label="3D movement preview. Drag to rotate the view."></canvas><img id="poseFigure" alt=""><i id="poseArrow" aria-hidden="true" hidden></i></div>
+    </div>
+    <div id="motionBar" hidden>
+      <button id="motionPlay" class="round" aria-label="Play preview"><i data-symbol="play"></i></button>
+      <progress id="motionProgress" max="1" value="0" aria-label="Preview progress"></progress>
+      <span id="motionTime"></span>
+      <button id="motionSpeed" title="Change playback speed" aria-label="Preview speed 1×">1×</button>
+    </div>
+    <div class="poseInfo">
+      <span id="motionHint" role="status"></span>
+      <div aria-live="polite" aria-atomic="true">
+        <h2 id="poseTitle"></h2>
+        <p id="poseNote"></p>
+      </div>
+      <div id="poseStatus"><i aria-hidden="true"></i><span id="poseReason"></span></div>
+      <button id="motionRun" class="primary" hidden disabled>Run on Go2…</button>
+      <details id="poseDetails"><summary>Technical details</summary><p id="poseTechnical"></p></details>
+    </div>
+  </section>
+  <section class="instruments" id="inspector" hidden>
+    <div class="instrumentHead"><h2>Diagnostics</h2><span id="dataAge">Waiting</span></div>
+    <div class="manualTabs" role="group" aria-label="Diagnostic views"><button data-diag="live" aria-pressed="true">Status</button><button data-diag="streams">Streams</button><button data-diag="video">Video</button><button data-diag="log">Events</button></div>
+    <div class="instrumentBody">
+      <div id="liveDiag">
+        <div class="modeLine"><b id="sportName">Waiting for Sport status</b><span id="sportCode"></span></div>
+        <div class="joints">
+          <img src="figure/overhead.webp" alt="Top view, head forward">
+          <div class="leg fl">Front left<b id="temp1">—</b><i id="joint1"></i></div><div class="leg fr">Front right<b id="temp0">—</b><i id="joint0"></i></div>
+          <div class="leg rl">Rear left<b id="temp3">—</b><i id="joint3"></i></div><div class="leg rr">Rear right<b id="temp2">—</b><i id="joint2"></i></div>
+        </div>
+        <div class="legCaption">Peak leg temperatures</div>
+        <div id="values"></div>
+      </div>
+      <div id="streamsDiag" hidden><div id="streamValues"></div><button id="diagLink" data-pop="panelLidar">LiDAR diagnostics</button></div>
+      <div id="videoDiag" hidden><div id="manualCamera"><img hidden id="manualImage" alt="Go2 front camera"><div id="manualVideoNote">
+        <div class="keyGuide">
+          <span class="keyAhead"><i data-symbol="forward"></i>Forward <kbd>W</kbd></span>
+          <span class="keyLeft"><i data-symbol="goLeft"></i>Left <kbd>Q</kbd></span>
+          <img src="figure/overhead.webp" alt="Controls from above">
+          <span class="keyRight"><kbd>E</kbd> Right<i data-symbol="goRight"></i></span>
+          <span class="keyBack"><i data-symbol="back"></i>Back <kbd>S</kbd></span>
+        </div>
+        <span class="cameraState"><i data-symbol="video"></i><span id="videoWaiting">Waiting for video</span></span>
+      </div></div><div id="cameraStats"></div></div>
+      <div id="logDiag" hidden><p>Last 30 session events. Data stays in memory on this Mac.</p><ol id="eventList"></ol></div>
+    </div>
+  </section>
+ </section>
+ <div class="manualNote" id="manualNote"><strong id="manualResult" role="status">Choose a command to preview it.</strong>
+    <span>Stop requests StopMove immediately. Confirm visually and keep the remote ready.</span></div>
+</main>
+<div id="panels">
+ <section id="settings" hidden><h2>Settings</h2>
+  <button class="row" id="manage"><i data-symbol="key"></i><span>Unitree sign-in</span></button>
+  <button class="row" id="showAgents" data-pop="agents"><i data-symbol="link"></i>Codex and AI agents</button>
+  <button class="row" data-pop="privacy"><i data-symbol="shield"></i>Session and privacy</button>
+  <button class="row" data-pop="about"><i data-symbol="info"></i>About Orma</button></section>
+ <section id="privacy" hidden><h2>Session and privacy</h2><strong id="clock">Local session</strong><p id="privacyStreams">Video and LiDAR off</p>
+  <p>The Unitree and dimOS session lasts up to one hour. LiDAR may stay on after you disconnect.</p>
+  <p>Vision processes images on your Mac. The microphone stays off. 3D mapping saves photos and measurements locally only with your approval.</p><p>AI agents can read route coordinates only while sharing is on.</p>
+  <p>Simulation moves a virtual marker. Driving the Go2 requires separate approval.</p>
+  <button class="row" id="liveProfile"><i data-symbol="filter"></i>Calibrate RGB preview…</button></section>
+ <section id="about" hidden><h2>About Orma</h2><div class="brand"><strong>Orma</strong><span>Robotics for Mac.</span><em>Map. Simulate. Explore.</em><small>Unitree Go2 PRO · 3.1 (32)</small></div><button class="row" id="guide"><i data-symbol="map"></i>Local guide</button><button class="row" id="licenses"><i data-symbol="list"></i>Licenses and libraries</button></section>
+ <section id="agents" hidden>
+  <h2>Codex and AI agents</h2>
+  <strong id="agentState" role="status">Sharing off</strong>
+  <p id="agentLast" hidden></p>
+  <p>Agents can read the battery, posture and current route coordinates. With the Go2 disconnected, they can show a silent preview. Only you can save it.</p>
+  <p>Agents cannot access video, credentials or robot controls.</p>
+  <button id="toggleAgents" class="switchRow" role="switch" aria-checked="false">Enable for this session</button>
+  <p class="agentHint">Other processes under your Mac account can also access this channel while sharing is on. Your agent may send results to its provider.</p>
+  <button class="row" id="copyMCP"><i data-symbol="link"></i>Copy MCP configuration</button>
+ </section>
+ <section id="stats" hidden><h2>Robot status</h2><p id="sample"></p>
+  <div class="reading">Battery<b id="charge">—</b></div><div class="batteryBars"></div>
+  <div class="reading">Voltage<b id="voltage">—</b></div><div class="reading">Hottest motor<b id="heat">—</b></div><div class="reading">Roll<b id="roll">—</b></div><div class="reading">Pitch<b id="pitch">—</b></div>
+  <p id="postReason"></p><button id="up" class="soft" disabled>Stand up</button><button class="soft" id="down" disabled>Lie down</button></section>
+ <section id="panelLidar" hidden><h2 id="rTitle"></h2><div id="sumLidar"><div class="reading">Code<b id="lidarCode"></b></div><div class="reading">Sensor<b id="lidarHz"></b></div><div class="reading">Valid point clouds<b id="lidarValid"></b></div></div>
+  <details><summary>Technical details</summary><div id="lidarDetails"><span id="rSensor"></span><span id="rWire"></span><span id="rDecode"></span><span id="rStream"></span><span id="rMode"></span><span id="rAux"></span><span id="rMore"></span></div></details></section>
+ <section id="library" hidden><h2>Open a floor plan</h2><select id="rooms" aria-label="Open a floor plan" hidden><option value="">Sample living room</option></select>
+  <div id="roomItems"></div><button id="scan" class="row" disabled><i data-symbol="scan"></i>Scan room</button><p id="scanNote"></p><button class="linkRobot" data-page="robot">Go to Robot</button>
+  <button id="houseLink" class="row"><i data-symbol="map"></i>Map home while driving</button>
+  <button data-pop="mapHelp" class="row"><i data-symbol="info"></i>Legend</button></section>
+ <section id="mapHelp" hidden><h2>Legend</h2><div class="reading"><b class="green">B</b> Virtual base</div><div class="reading"><b class="blue">1, 2, 3…</b> Stops in order</div>
+  <p>Select Stop and click to add a stop, or drag its number to move it. Press Esc to cancel. Drag the background to pan while zoomed in.</p>
+  <p>The dashed line shows the planned route. The solid line shows progress. A saved map cannot realign the robot.</p>
+  <details><summary>Map colors</summary>
+   <p>Green marks reachable cells. Yellow marks isolated floor, light blue the 50 cm clearance used in simulation, and dark gray a possible obstacle. Red circles mark excluded areas.</p>
+   <p>Empty cells lack data. Each cell measures 10 cm. Hover for details.</p>
+  </details>
+  <details><summary>LiDAR route</summary>
+   <p>Disconnect the Go2. Open 3D scenes → LiDAR readings. Choose light or dark blue points. Yellow, orange and empty cells are excluded.</p>
+   <p>The virtual Go2 visits each stop and returns to base. A route on blue points skips the 50 cm clearance check.</p>
+  </details></section>
+ <section id="routeList" hidden><h2>Route</h2><p>Select a stop number.</p><div id="stops"></div><button id="removeStop" class="danger" disabled>Remove</button><button id="empty" class="danger">Clear stops</button></section>
+ <section id="savePanel" hidden><h2>Save a copy</h2><label for="name">Floor plan name</label><input id="name" type="text" maxlength="48" autocomplete="off" placeholder="e.g. Dining room"><p id="after3D" hidden>3D scans are separate. Disconnect the Go2, open 3D scenes and choose Build 3D.</p><p id="saved" role="status">Copies stay on this Mac.</p><div class="end"><button data-dismiss>Cancel</button><button id="save" class="primary">Save a copy</button></div></section>
+ <section id="optionsPanel" hidden><h2>Simulation options</h2><label class="check" id="liveLine" hidden>Use sensors to pause the simulation<input type="checkbox" role="switch" id="liveTrial"></label>
+  <label class="check" id="stopLine">Wait at each stop<input type="checkbox" role="switch" id="stopAtEach"></label>
+  <p id="liveHelp"></p><button class="linkRobot" data-page="robot">Go to Robot</button>
+  <button class="row" data-page="rooms"><i data-symbol="pencil"></i>Edit in Rooms</button></section>
+ <section id="eventPanel" hidden><h2>Simulate event</h2>
+  <button class="switchRow" data-event="guest">Guest nearby</button><button class="switchRow" data-event="hand">Hand on tray</button><button class="switchRow" data-event="thing">Obstacle</button><button class="switchRow" data-event="fault">Sensors unavailable</button>
+ </section>
+</div>
+<dialog id="relief" aria-labelledby="reliefTitle">
+ <header class="reliefHead">
+  <div><h2 id="reliefTitle">3D plan</h2><p id="reliefHint"></p></div>
+  <button id="followModel" aria-pressed="false" title="Zoom in and follow the virtual robot"><i data-symbol="eye"></i>Follow Go2</button>
+  <button id="reliefTop" class="round" title="Top view" aria-label="Top view"><i data-symbol="map"></i></button>
+  <button id="reliefFit" class="round" title="Reset perspective" aria-label="Reset perspective"><i data-symbol="reset"></i></button>
+  <button id="reliefClose" class="round" aria-label="Back to map" title="Back to map" autofocus><i data-symbol="close"></i></button>
+ </header>
+ <div id="reliefView" aria-label="3D floor plan with base and stops"></div>
+ <p id="reliefError" hidden>3D view unavailable. Return to the floor plan to continue.</p>
+ <div id="reliefPlayer">
+   <button id="reliefPlay"><i id="reliefIcon" data-symbol="play"></i><span id="reliefAction">Play route</span></button>
+   <input type="range" min="0" max="1" step="any" value="0" id="reliefStep" aria-label="Route position">
+   <span id="reliefDistance"></span>
+ </div>
+ <p class="orbitHelp">Drag to rotate · Scroll to zoom · Shift-drag to pan</p>
+</dialog>
+<dialog id="archive3d" aria-labelledby="archiveHeading">
+ <div class="sceneHead"><h2 id="archiveHeading">3D scenes</h2><select id="scanChoice" aria-label="Local scan"></select>
+  <button id="demo3d">Sample kitchen</button>
+  <button id="planScene" class="primary" hidden><i data-symbol="Gaits"></i>3D route</button>
+  <button id="sceneSidebar" hidden aria-controls="sceneInfo3d" aria-expanded="true" class="round" title="Toggle information" aria-label="Information and tools"><i data-symbol="sidebar"></i></button>
+  <button id="close3d" class="round" aria-label="Close 3D scenes" autofocus><i data-symbol="close"></i></button></div>
+ <div id="trackHead" hidden>
+   <button id="exitTrack"><i data-symbol="left"></i>3D scenes</button>
+   <div><h2 id="trackTitle">Virtual route</h2><p id="trackSource"></p></div>
+   <button id="applyTrack" class="primary">Use in Rooms</button>
+ </div>
+ <div id="empty3d" hidden>
+   <button id="kitchenCard" aria-label="Explore the sample kitchen">
+      <img src="kitchen.png" alt="">
+      <span><b>Sample kitchen</b><small>21 simulated views</small></span><i data-symbol="right"></i>
+   </button>
+   <div class="scanIntro">
+     <i data-symbol="stack"></i><h2>Your first scene</h2>
+     <p>Open Drive and choose <b>3D map</b>. Confirm photo capture and view the room from several angles.</p>
+     <p>When finished, select <b>Finish map</b> and disconnect the Go2. Your scan will appear here for processing on this Mac.</p>
+     <button class="soft" id="toGuide3d">Go to Drive<i data-symbol="right"></i></button>
+   </div>
+ </div>
+ <div id="sceneLayout" hidden>
+  <div id="sceneStage">
+    <div id="scenePreview"></div>
+    <div id="directPreview" hidden></div>
+    <div id="trackControls" hidden>
+      <div id="trackPins"></div>
+      <div class="trackTools">
+        <div class="trackPill">
+          <button id="addTrack" aria-pressed="true"><i data-symbol="add"></i>Stop</button>
+          <button id="baseTrack" aria-pressed="false">Base</button>
+          <button id="undoTrack" title="Undo edit" aria-label="Undo edit"><i data-symbol="undo"></i></button>
+        </div>
+        <div class="trackPill">
+          <button id="followTrack" aria-pressed="false"><i data-symbol="eye"></i>Follow Go2</button>
+          <button id="overTrack" title="Top view" aria-label="Top view"><i data-symbol="map"></i></button>
+          <button id="fitTrack" title="Fit room" aria-label="Fit room"><i data-symbol="reset"></i></button>
+        </div>
+      </div>
+      <div id="trackFoot">
+        <div id="trackMessage" role="status"></div>
+        <div id="trackBar" class="trackPill">
+          <button id="playTrack" disabled><i data-symbol="play"></i><span>Preview</span></button>
+          <input id="seekTrack" type="range" min="0" max="1" step="any" value="0" aria-label="Route position">
+          <output id="trackDistance"></output>
+          <button id="speedTrack" title="Preview speed">1×</button>
+        </div>
+      </div>
+    </div>
+    <div id="sceneTools"><div class="segment"><button id="showDirect3d" aria-pressed="false" hidden>LiDAR readings</button><button id="showCloud3d" aria-pressed="false" title="Point cloud">Points</button><button id="showSplat3d" aria-pressed="false" title="Gaussian Splatting">Reconstruction</button></div>
+     <button id="reset3d" class="round" aria-label="Fit scene" title="Fit scene"><i data-symbol="reset"></i></button></div>
+    <div id="trackNotice" role="status" hidden></div>
+    <div id="scenePlaceholder"><i data-symbol="cloud"></i><strong id="stageText"></strong><progress id="stageBar" max="100" hidden></progress><span id="stageDetail" hidden></span></div>
+    <div id="viewTrack" hidden>
+      <button id="tour3d" title="Play views" aria-label="Play views"><i data-symbol="play"></i></button>
+      <button id="atCamera" aria-pressed="false">Go2 view</button>
+      <button id="previous3d" aria-label="Previous view" title="Previous view"><i data-symbol="left"></i></button>
+      <input id="cameraStep" aria-label="Camera position" type="range" min="1" value="1" step="1">
+      <button id="next3d" aria-label="Next view" title="Next view"><i data-symbol="right"></i></button>
+      <span id="cameraCount"></span>
+    </div>
+    <span id="sceneHelp">Drag to rotate · Scroll to zoom · Shift-drag to pan</span>
+  </div>
+  <aside id="sceneInfo3d">
+    <h2 id="sceneTitle">Scan</h2>
+    <p id="sceneDate"></p>
+    <dl id="sceneData"></dl>
+    <p id="sceneStatus" role="status"></p>
+    <button class="soft" id="markLidar" hidden>Add stops on LiDAR</button>
+    <button class="soft" id="rebuildFloor" hidden>Rebuild map</button>
+    <p id="rebuildNote" hidden></p>
+    <div id="trainingOptions" hidden>
+      <div class="segment" role="group" aria-label="Gaussian splatting quality">
+        <button id="qualityMode" aria-pressed="true">Quality</button>
+        <button id="quickMode" aria-pressed="false">Fast</button>
+      </div>
+      <p id="trainingHint"></p>
+    </div>
+    <button class="primary" id="generate3d">Build 3D</button>
+    <button class="soft" id="export3d" hidden><i data-symbol="save"></i>Export PLY</button>
+    <details id="more3d"><summary>Details and calibration</summary><p id="quality3d"></p>
+      <h3>For your next scan</h3>
+      <p>Use even lighting. Capture the same feature from at least three positions, keeping part of the last view in frame. Turning in place gives little depth. Mirrors and blank walls can leave gaps.</p>
+      <button id="profile3d">Import calibration…</button>
+      <button id="auto3d" hidden>Restore automatic estimate</button>
+    </details>
+    <div class="fileTools" id="fileTools3d"><button id="folder3d">Show in Finder</button><button class="icon" id="trash3d" aria-label="Move scan to Trash" title="Move scan to Trash"><i data-symbol="delete"></i></button></div>
+  </aside>
+ </div>
+</dialog>
+<dialog id="discard" aria-labelledby="discardTitle"><h2 id="discardTitle">Unsaved changes</h2><p>Save the floor plan before continuing?</p><form method="dialog"><button value="save" class="primary">Save a copy</button><button value="cancel" autofocus>Cancel</button><button class="danger" value="drop">Discard</button></form></dialog>
+<dialog id="switchDemo" aria-labelledby="switchTitle"><h2 id="switchTitle">Simulation paused</h2><p>Resume or reset the simulation to try the sample living room.</p><form method="dialog"><button value="resume" autofocus>Resume simulation</button><button value="new">New simulation</button><button value="cancel">Cancel</button></form></dialog>
+<script src="model.js"></script><script src="panel.js"></script></body></html>
