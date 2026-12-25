@@ -3,7 +3,11 @@
 **Robotics for Mac.**<br>
 *Map. Simulate. Explore.*
 
-Orma is an experimental Mac app for the Unitree Go2 PRO. Plan a route across a room, move a stop and see how the path changes. Try a blocked passage or a sensor outage in simulation before you consider using hardware.
+Orma is an experimental macOS app for **Unitree Go2 PRO** mapping, 3D visualization and route simulation. Plan a path through a room, move a stop and see how the trip changes. Try a blocked passage or a sensor outage with a virtual Go2.
+
+The **Model Context Protocol (MCP) server** lets Codex and other AI agents compare routes, simulate events and search 62 robot commands. The sample works without a robot, account or running Mac app. The tools cannot drive the Go2.
+
+[Run the Mac app](#run-the-sample-on-a-mac) · [Connect an AI agent](docs/mcp.md) · [Tool schemas](docs/mcp-tools.json) · [Agent instructions](AGENTS.md) · [llms.txt](llms.txt)
 
 ![A four-stop route through the sample living room, starting and ending at the green base](docs/images/room.png)
 
@@ -37,18 +41,20 @@ open outputs/macos/Orma-3.1/Explore/index.html
 
 The preview includes the movement catalog, the sample route and the synthetic kitchen. It has no connection to the Go2 or your saved rooms.
 
-## Explore from the terminal
+## MCP server and command line
 
-The command line and the local [MCP server](AGENTS.md) share the same six tools. The following example pauses the simulated trip for a guest who appears five seconds after departure.
+With Node.js 22.12 or later and npm, try the agent tools directly from a checkout. Only the agent dependencies are needed for this example.
 
 ```sh
 npm ci --prefix work/agents --ignore-scripts
-./orma catalog '{"query":"wave"}'
-./orma plan_route '{"source":"demo"}'
-./orma simulate_route '{"source":"demo","events":[{"type":"guest","at":5,"seconds":4}]}'
+node work/agents/main.mjs catalog '{"query":"wave"}'
+node work/agents/main.mjs plan_route '{"source":"demo"}'
+node work/agents/main.mjs simulate_route '{"source":"demo","events":[{"type":"guest","at":5,"seconds":4}]}'
 ```
 
-Check `ok`, `finished` and `outcome` in the simulation result. A simulated return says nothing about a physical robot's position. Use `./orma help simulate_route` to see the available events and options.
+The sample visits four stops, pauses for a guest at five seconds and returns to base after **22.87 m**. Check `ok`, `finished` and `outcome` in the simulation result. A simulated return says nothing about a physical robot's position.
+
+On Mac, `./orma mcp` starts the local server over stdio. Follow the [MCP setup guide](docs/mcp.md) for Codex, other clients, sample prompts and privacy controls. The [JSON tool catalog](docs/mcp-tools.json) mirrors the server's `tools/list` response.
 
 ## Optional hardware and 3D reconstruction
 

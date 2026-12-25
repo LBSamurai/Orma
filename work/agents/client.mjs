@@ -5,8 +5,10 @@ import assert from 'node:assert/strict'
 
 export async function withClient(run){
   const client=new Client({name:'orma-test',version:'1.0.0'})
+  const mac=process.platform==='darwin'
   const transport=new StdioClientTransport({
-    command:fileURLToPath(new URL('../../orma',import.meta.url)),args:['mcp'],
+    command:mac ? fileURLToPath(new URL('../../orma',import.meta.url)) : process.execPath,
+    args:mac ? ['mcp'] : [fileURLToPath(new URL('./main.mjs',import.meta.url)),'mcp'],
     env:{HOME:process.env.HOME,PATH:process.env.PATH}
   })
   try{

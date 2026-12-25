@@ -1,0 +1,528 @@
+{
+  "tools": [
+    {
+      "name": "status",
+      "title": "Orma status",
+      "description": "Check app availability, simulation state and recent readings for an already connected Go2. Does not launch the app or connect a robot.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "catalog",
+      "title": "Browse manual commands",
+      "description": "Search by name, group or code in the local Go2 catalog. Reference only. No commands or firmware checks.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 70
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "plan_route",
+      "title": "Check a virtual route",
+      "description": "Read stops and calculate distances and return to base without editing the map. Specify at most one of stops, stopNumbers or autoStops. Defaults to existing stops.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "description": "demo (default) or current for the plan open in Orma.",
+            "type": "string",
+            "enum": [
+              "demo",
+              "current"
+            ]
+          },
+          "base": {
+            "description": "New virtual base. x from left, y from top. 1–160 for rooms or 1–480 for home maps.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 480
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 480
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "stops": {
+            "description": "Replace stops. Use 10 cm cells and coordinates of 1–160 for rooms or 1–480 for homes.",
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "stopNumbers": {
+            "description": "Existing stop numbers in visit order, e.g. [2,1,3].",
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "autoStops": {
+            "description": "Number of stops to distribute across reachable floor space.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "addZones": {
+            "description": "Additional 80 cm exclusion circles. Existing areas remain active.",
+            "minItems": 1,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "simulate_route",
+      "title": "Simulate a route with events",
+      "description": "Run up to 600 virtual seconds and check guest stops, arrivals and return to base. Specify at most one of stops, stopNumbers or autoStops. Defaults to existing stops.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "description": "demo (default) or current for the plan open in Orma.",
+            "type": "string",
+            "enum": [
+              "demo",
+              "current"
+            ]
+          },
+          "base": {
+            "description": "New virtual base. x from left, y from top. 1–160 for rooms or 1–480 for home maps.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 480
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 480
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "stops": {
+            "description": "Replace stops. Use 10 cm cells and coordinates of 1–160 for rooms or 1–480 for homes.",
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "stopNumbers": {
+            "description": "Existing stop numbers in visit order, e.g. [2,1,3].",
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "autoStops": {
+            "description": "Number of stops to distribute across reachable floor space.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "addZones": {
+            "description": "Additional 80 cm exclusion circles. Existing areas remain active.",
+            "minItems": 1,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "delay": {
+            "description": "Minimum wait per guest in seconds. Default 15.",
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 10
+              },
+              {
+                "type": "number",
+                "const": 15
+              },
+              {
+                "type": "number",
+                "const": 25
+              }
+            ]
+          },
+          "events": {
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "guest",
+                    "hand",
+                    "thing",
+                    "fault"
+                  ],
+                  "description": "guest = nearby guest, hand = hand on tray, thing = obstacle, fault = missing sensor data."
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 599
+                },
+                "seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 600
+                }
+              },
+              "required": [
+                "type",
+                "at",
+                "seconds"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "preview_route",
+      "title": "Preview a route in Orma",
+      "description": "Show a temporary preview in Simulation with the Go2 disconnected. Saves nothing. Returns previewId. Specify at most one of stops, stopNumbers or autoStops. Defaults to existing stops.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "description": "demo (default) or current for the plan open in Orma.",
+            "type": "string",
+            "enum": [
+              "demo",
+              "current"
+            ]
+          },
+          "base": {
+            "description": "New virtual base. x from left, y from top. 1–160 for rooms or 1–480 for home maps.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 480
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 480
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "stops": {
+            "description": "Replace stops. Use 10 cm cells and coordinates of 1–160 for rooms or 1–480 for homes.",
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "stopNumbers": {
+            "description": "Existing stop numbers in visit order, e.g. [2,1,3].",
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "autoStops": {
+            "description": "Number of stops to distribute across reachable floor space.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "addZones": {
+            "description": "Additional 80 cm exclusion circles. Existing areas remain active.",
+            "minItems": 1,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "delay": {
+            "description": "Minimum wait per guest in seconds. Default 15.",
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 10
+              },
+              {
+                "type": "number",
+                "const": 15
+              },
+              {
+                "type": "number",
+                "const": 25
+              }
+            ]
+          },
+          "start": {
+            "description": "Start the marker too. Default false.",
+            "type": "boolean"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "control_preview",
+      "title": "Control the preview",
+      "description": "Control the preview identified by previewId. For event, specify event and active. Use close to restore the previous map.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "previewId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "pause",
+              "resume",
+              "reset",
+              "event",
+              "close"
+            ]
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "guest",
+              "hand",
+              "thing",
+              "fault"
+            ],
+            "description": "guest = nearby guest, hand = hand on tray, thing = obstacle, fault = missing sensor data."
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "previewId",
+          "action"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}

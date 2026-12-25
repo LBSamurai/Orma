@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,rmSync} from 'node:fs'
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 import {demo,pack} from '../dimos/panel/engine.mjs'
 import {propose,simulate} from '../dimos/panel/proposals.mjs'
 import {execute} from './tools.mjs'
@@ -58,11 +60,14 @@ test('strict validation for CLI and previews',async()=>{
   assert.equal((await execute('catalog',{query:'StandUp'})).executable,false)
 })
 test('MCP stdio, discovery, offline operation and rejection of robot commands',async()=>{
-  const home=process.env.HOME,dir=mkdtempSync('/tmp/tg-mcp-')
+  const home=process.env.HOME,dir=mkdtempSync(join(process.platform==='darwin' ? '/tmp' : tmpdir(),'orma-mcp-'))
   try{
     process.env.HOME=dir
     await withClient(async(call,client)=>{
-      const {tools}=await client.listTools()
+      const result=await client.listTools()
+      const published=JSON.parse(readFileSync(new URL('../../docs/mcp-tools.json',import.meta.url),'utf8'))
+      assert.deepEqual(published,result,'Refresh the tool catalog with node work/agents/export-tools.mjs')
+      const {tools}=result
       assert.deepEqual(tools.map(t=>t.name).sort(),['catalog','control_preview','plan_route','preview_route','simulate_route','status'])
       assert.deepEqual(tools.filter(t=>!t.annotations.readOnlyHint).map(t=>t.name).sort(),['control_preview','preview_route'])
       assert.equal((await call('status')).robotConnection,'unknown')

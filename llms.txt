@@ -1,0 +1,21 @@
+# Orma
+
+> Orma is an Apache-2.0 robotics project for macOS and the Unitree Go2 PRO. It includes a local Model Context Protocol (MCP) server for AI agents, route planning, 3D simulation and a catalog of 62 commands.
+
+The Node.js agent tools run synthetic examples without a robot or account. Use `source: "demo"` for examples and `source: "current"` only for an explicitly shared Mac plan. Never substitute demo data for a requested plan. Agents cannot send physical commands. Simulations do not establish physical safety.
+
+## Start here
+
+- [Repository](https://github.com/LBSamurai/Orma): Source, issues and releases.
+- [README](https://raw.githubusercontent.com/LBSamurai/Orma/main/README.md): macOS build, browser preview and terminal examples.
+- [Agent instructions](https://raw.githubusercontent.com/LBSamurai/Orma/main/AGENTS.md): Offline checks, privacy and development.
+- [MCP guide](https://raw.githubusercontent.com/LBSamurai/Orma/main/docs/mcp.md): Codex setup, stdio configuration, prompts and example inputs.
+- [MCP tools/list JSON](https://raw.githubusercontent.com/LBSamurai/Orma/main/docs/mcp-tools.json): Input schemas and annotations for status, catalog, plan_route, simulate_route, preview_route and control_preview.
+
+## Reference
+
+- [User guide](https://raw.githubusercontent.com/LBSamurai/Orma/main/work/dimos/panel/ui/Guide.txt): Maps, simulations, scans, manual controls and privacy.
+- [Command catalog](https://raw.githubusercontent.com/LBSamurai/Orma/main/work/dimos/panel/commands.json): Command descriptions for reference.
+- [Agent tests](https://raw.githubusercontent.com/LBSamurai/Orma/main/work/agents/agents.test.mjs): Expected results and handling of unavailable plans.
+- [License](https://raw.githubusercontent.com/LBSamurai/Orma/main/LICENSE): Apache License, Version 2.0.
+- [Attribution](https://raw.githubusercontent.com/LBSamurai/Orma/main/NOTICE): Project and third-party credits.

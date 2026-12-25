@@ -1,6 +1,15 @@
 # Orma for Mac
 
-Use the `orma` MCP server or run `./orma <operation> '<JSON>'` from the repository root. See [setup](README.md) for dependencies. The server runs over stdio with `./orma mcp`. Keep the output of `./orma config` private because it includes an absolute local path.
+Orma provides a local Model Context Protocol (MCP) server for Unitree Go2 PRO route simulation. Read the [MCP setup guide](docs/mcp.md) and [tool input schemas](docs/mcp-tools.json). Use the [documentation index](llms.txt) for direct text links.
+
+For a synthetic test, run these commands from the repository root with Node.js 22.12 or later. No Mac app, Python, device or account is required.
+
+```sh
+npm ci --prefix work/agents --ignore-scripts
+node work/agents/main.mjs simulate_route '{"source":"demo"}'
+```
+
+Expect `ok: true`, `finished: true`, `outcome: "returned"` and `meters: 22.87`. On macOS, use `./orma <operation> '<JSON>'` or start the stdio server with `./orma mcp`. Keep the output of `./orma config` private because it includes an absolute local path.
 
 ## Tools
 
@@ -14,4 +23,4 @@ Use the `orma` MCP server or run `./orma <operation> '<JSON>'` from the reposito
 
 Edit the sources under `work/dimos/panel` and `work/agents`. The app bundle and the files `ui/panel.js`, `ui/symbols.css` and `ui/Licenses.txt` are generated. Preserve all manual confirmations. Use only synthetic data and keep credentials, real rooms, video and device identifiers out of logs.
 
-Run `npm test --prefix work/agents` for the tool tests and `zsh -f verify.command` for the isolated offline suite. Use `zsh -f work/dimos/panel/build.zsh` for a local app build. Leave the robot off during development.
+Run `npm test --prefix work/agents` for the tool tests. After changing tool definitions, run `node work/agents/export-tools.mjs` to update the JSON catalog. Run `zsh -f verify.command` for the isolated offline suite. Use `zsh -f work/dimos/panel/build.zsh` for a local app build. Leave the robot off during development.
